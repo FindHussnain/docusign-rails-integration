@@ -1,0 +1,47 @@
+<div class="container-fluid mt-4">
+  <div class="card" style="width: 70%; background-color: #f8f9fa; padding: 30px; margin: 0 auto;">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <%= link_to 'Back to Documents', documents_path, class: "btn btn-secondary btn-md" %>
+
+      <h3 class="text-dark mb-0 flex-grow-1 text-center"><%= @document.title %></h3>
+
+      <%= link_to 'Edit Document', edit_document_path(@document), class: "btn btn-warning btn-md" %>
+    </div>
+
+    <div class="card-body">
+      <% if @document.file.attached? %>
+        <% if @document.docusign_envelope_id.blank? %>
+          <%= form_with url: docusign_upload_path, local: true do |form| %>
+            <%= form.hidden_field :document_id, value: @document.id %>
+
+            <div class="row mb-3 align-items-center">
+              <div class="col-md-4"><strong>Recipient Email:</strong></div>
+              <div class="col-md-6">
+                <%= form.text_field :email, placeholder: "Recipient's email", required: true, class: 'form-control' %>
+              </div>
+              <div class="col-md-2">
+                <%= form.submit "Send", class: "btn btn-success btn-md w-100" %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% else %>
+        <p class="text-danger">No file attached.</p>
+      <% end %>
+
+      <% if @document&.docusign_envelope_id&.present? %>
+        <div class="row mb-3 align-items-center">
+          <div class="col-auto"><strong>Status:</strong></div>
+          <div class="col text-muted" style="font-size: 18px;">
+            <%= @document.docusign_status %>
+          </div>
+          <!-- Ensuring buttons are aligned properly -->
+          <div class="col-auto d-flex justify-content-end gap-3">
+            <%= link_to "Check Status", docusign_status_path(doc_id: @document.id, envelope_id: @document&.docusign_envelope_id), method: :get, class: "btn btn-outline-primary btn-md" %>
+            <%= link_to "Download", docusign_download_path(envelope_id: @document&.docusign_envelope_id), method: :get, class: "btn btn-outline-success btn-md" if @document.docusign_status&.downcase == "completed" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
